@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Job Detector - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-search"></i>
+                <span>JobTrust AI</span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="active"><i class="fas fa-home"></i> Home</a>
+                <a href="/predict"><i class="fas fa-search"></i> Check Job</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Detect Fake Job Postings with AI</h1>
+                <p>Protect yourself from employment scams using our advanced machine learning algorithm. Analyze job postings in seconds to determine their legitimacy.</p>
+                <div class="hero-buttons">
+                    <a href="/predict" class="btn-primary">
+                        <i class="fas fa-play-circle"></i> Check a Job Now
+                    </a>
+                    <a href="#how-it-works" class="btn-secondary">
+                        <i class="fas fa-question-circle"></i> How It Works
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="{{ url_for('static', filename='images/hero-image.svg') }}" alt="Job Detection Illustration">
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stat-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>95% Accuracy</h3>
+                <p>Our AI model accurately detects fake job postings</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Instant Results</h3>
+                <p>Get predictions in less than 5 seconds</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-database"></i>
+                <h3>10K+ Jobs Analyzed</h3>
+                <p>Trained on thousands of real and fake job postings</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-user-shield"></i>
+                <h3>100% Free</h3>
+                <p>Completely free to use, no hidden charges</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <i class="fas fa-edit"></i>
+                    <h3>Enter Job Details</h3>
+                    <p>Fill in the job posting information or upload a CSV file for batch analysis</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <i class="fas fa-robot"></i>
+                    <h3>AI Analysis</h3>
+                    <p>Our neural network analyzes multiple factors including text patterns, company details, and requirements</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Get Results</h3>
+                    <p>Receive a detailed report with legitimacy score, confidence level, and reasons</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="fas fa-file-csv"></i>
+                    <h3>Batch Processing</h3>
+                    <p>Upload CSV files to analyze multiple job postings at once</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Detailed Analytics</h3>
+                    <p>Get comprehensive reports with confidence scores and explanations</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-api"></i>
+                    <h3>API Access</h3>
+                    <p>Integrate our detection system with your application using REST API</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-history"></i>
+                    <h3>Historical Data</h3>
+                    <p>Track and analyze patterns in job posting legitimacy over time</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Protect Yourself from Job Scams?</h2>
+            <p>Start analyzing job postings now. It's free, fast, and could save you from potential fraud.</p>
+            <a href="/predict" class="btn-primary btn-large">
+                <i class="fas fa-rocket"></i> Start Detection Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-search"></i> JobTrust AI</h3>
+                    <p>Using advanced AI to detect fake job postings and protect job seekers worldwide.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="/">Home</a>
+                    <a href="/predict">Check Job</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <a href="#">API Documentation</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">FAQ</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 JobTrust AI. All rights reserved.</p>
+                <p>Powered by TensorFlow & Flask</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

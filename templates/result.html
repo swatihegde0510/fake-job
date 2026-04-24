@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - Fake Job Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-search"></i>
+                <span>JobTrust AI</span>
+            </a>
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+                <a href="/predict"><i class="fas fa-search"></i> Check Another Job</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        {% if batch_results %}
+        <!-- Batch Results -->
+        <div class="result-header">
+            <h1><i class="fas fa-file-csv"></i> Batch Analysis Results</h1>
+            <p>Analysis of {{ batch_results|length }} job postings completed</p>
+        </div>
+
+        <div class="batch-summary">
+            <div class="summary-card real">
+                <h3><i class="fas fa-check-circle"></i> Real Jobs</h3>
+                <p class="count">{{ batch_results|selectattr('prediction', 'equalto', 'Real')|list|length }}</p>
+            </div>
+            <div class="summary-card fake">
+                <h3><i class="fas fa-exclamation-triangle"></i> Fake Jobs</h3>
+                <p class="count">{{ batch_results|selectattr('prediction', 'equalto', 'Fake')|list|length }}</p>
+            </div>
+            <div class="summary-card">
+                <h3><i class="fas fa-percentage"></i> Fake Rate</h3>
+                <p class="count">
+                    {{ ((batch_results|selectattr('prediction', 'equalto', 'Fake')|list|length / batch_results|length) * 100)|round(1) }}%
+                </p>
+            </div>
+        </div>
+
+        {% if results_file %}
+        <div class="download-section">
+            <a href="{{ url_for('download_file', filename=results_file) }}" class="btn-primary">
+                <i class="fas fa-download"></i> Download Results CSV
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="results-table-container">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Prediction</th>
+                        <th>Fake Probability</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in batch_results %}
+                    <tr class="prediction-{{ job.prediction|lower }}">
+                        <td>{{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}</td>
+                        <td>
+                            <span class="prediction-badge {{ job.prediction|lower }}">
+                                {% if job.prediction == 'Fake' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                                {% else %}
+                                <i class="fas fa-check-circle"></i>
+                                {% endif %}
+                                {{ job.prediction }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="probability-bar">
+                                <div class="probability-fill" style="width: {{ job.probability_fake * 100 }}%"></div>
+                                <span>{{ (job.probability_fake * 100)|round(1) }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="confidence-badge {{ job.confidence|lower }}">
+                                <i class="fas fa-{{ 'shield-alt' if job.confidence == 'High' else 'check-circle' if job.confidence == 'Medium' else 'info-circle' }}"></i>
+                                {{ job.confidence }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <!-- Single Result -->
+        <div class="result-header">
+            <h1><i class="fas fa-chart-bar"></i> Analysis Result</h1>
+            <p>AI analysis of the job posting is complete</p>
+        </div>
+
+        {% if result.error %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-triangle"></i> Error: {{ result.error }}
+        </div>
+        {% else %}
+        <!-- Prediction Result -->
+        <div class="prediction-result {{ 'fake' if result.prediction == 'Fake' else 'real' }}">
+            <div class="result-icon">
+                {% if result.prediction == 'Fake' %}
+                <i class="fas fa-exclamation-triangle"></i>
+                {% else %}
+                <i class="fas fa-check-circle"></i>
+                {% endif %}
+            </div>
+            <div class="result-content">
+                <h2>Prediction: <span class="prediction-text">{{ result.prediction }}</span></h2>
+                <p class="confidence">
+                    <i class="fas fa-{{ 'shield-alt' if result.confidence == 'High' else 'check-circle' if result.confidence == 'Medium' else 'info-circle' }}"></i>
+                    Confidence: {{ result.confidence }} ({{ (result.confidence_score * 100)|round(1) }}%)
+                </p>
+            </div>
+        </div>
+
+        <!-- Probability Meter -->
+        <div class="probability-meter">
+            <h3><i class="fas fa-chart-line"></i> Probability Analysis</h3>
+            <div class="meter-container">
+                <div class="meter-labels">
+                    <span>Real</span>
+                    <span>Fake</span>
+                </div>
+                <div class="meter-bar">
+                    <div class="meter-fill real" style="width: {{ result.probability_real * 100 }}%"></div>
+                    <div class="meter-fill fake" style="width: {{ result.probability_fake * 100 }}%"></div>
+                </div>
+                <div class="meter-values">
+                    <span>{{ (result.probability_real * 100)|round(1) }}%</span>
+                    <span>{{ (result.probability_fake * 100)|round(1) }}%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reasons -->
+        {% if result.reasons %}
+        <div class="reasons-section">
+            <h3><i class="fas fa-list-check"></i> Key Factors</h3>
+            <div class="reasons-list">
+                {% for reason in result.reasons %}
+                <div class="reason">
+                    <i class="fas fa-{{ 'exclamation-circle' if result.prediction == 'Fake' else 'check-circle' }}"></i>
+                    <span>{{ reason }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recommendations -->
+        <div class="recommendations">
+            <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+            {% if result.prediction == 'Fake' %}
+            <div class="recommendation warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <h4>⚠️ Exercise Caution</h4>
+                    <p>This job posting shows signs of being potentially fraudulent. Consider the following:</p>
+                    <ul>
+                        <li>Verify the company through official channels</li>
+                        <li>Never pay money for job applications</li>
+                        <li>Check for consistent contact information</li>
+                        <li>Look for reviews about the company</li>
+                    </ul>
+                </div>
+            </div>
+            {% else %}
+            <div class="recommendation success">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <h4>✓ Appears Legitimate</h4>
+                    <p>This job posting shows signs of being legitimate. However, always:</p>
+                    <ul>
+                        <li>Research the company independently</li>
+                        <li>Verify contact information</li>
+                        <li>Look for professional communication</li>
+                        <li>Trust your instincts</li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Statistics -->
+        <div class="statistics">
+            <h3><i class="fas fa-chart-pie"></i> Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat">
+                    <h4>Threshold Used</h4>
+                    <p class="stat-value">{{ result.threshold_used }}</p>
+                </div>
+                <div class="stat">
+                    <h4>Confidence Score</h4>
+                    <p class="stat-value">{{ (result.confidence_score * 100)|round(1) }}%</p>
+                </div>
+                <div class="stat">
+                    <h4>AI Certainty</h4>
+                    <p class="stat-value">
+                        {% if result.confidence_score > 0.8 %}
+                        Very High
+                        {% elif result.confidence_score > 0.6 %}
+                        High
+                        {% else %}
+                        Moderate
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="action-buttons">
+            <a href="/predict" class="btn-secondary">
+                <i class="fas fa-redo"></i> Analyze Another Job
+            </a>
+            <button onclick="window.print()" class="btn-primary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <a href="/" class="btn-primary">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <h4><i class="fas fa-info-circle"></i> Important Disclaimer</h4>
+            <p>This analysis is generated by an AI model and should be used as a supplementary tool. Always conduct your own due diligence when evaluating job opportunities. The creators are not responsible for any decisions made based on this analysis.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-search"></i> JobTrust AI</h3>
+                    <p>AI-powered job scam detection system.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 JobTrust AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

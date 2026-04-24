@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Job Posting - Fake Job Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-search"></i>
+                <span>JobTrust AI</span>
+            </a>
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+                <a href="/predict" class="active"><i class="fas fa-search"></i> Check Job</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="prediction-header">
+            <h1><i class="fas fa-search"></i> Job Posting Analysis</h1>
+            <p>Fill in the job details below to check its legitimacy. Our AI will analyze multiple factors to determine if the job is real or fake.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-triangle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Prediction Form -->
+        <div class="prediction-container">
+            <div class="prediction-tabs">
+                <button class="tab-btn active" onclick="switchTab('single', this)">
+                    <i class="fas fa-file-alt"></i> Single Job Analysis
+                </button>
+                <button class="tab-btn" onclick="switchTab('batch', this)">
+                    <i class="fas fa-file-csv"></i> Batch Analysis (CSV)
+                </button>
+            </div>
+
+            <!-- Single Job Form -->
+            <div id="single-tab" class="tab-content active">
+                <form id="prediction-form" method="POST" action="/predict">
+                    <div class="form-section">
+                        <h3><i class="fas fa-briefcase"></i> Basic Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="title"><i class="fas fa-heading"></i> Job Title*</label>
+                                <input type="text" id="title" name="title" required 
+                                       placeholder="e.g., Senior Software Engineer">
+                                <small>Enter the exact job title</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="department"><i class="fas fa-building"></i> Department</label>
+                                <input type="text" id="department" name="department" 
+                                       placeholder="e.g., Engineering, Marketing">
+                            </div>
+                            <div class="form-group">
+                                <label for="location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                                <input type="text" id="location" name="location" 
+                                       placeholder="e.g., New York, NY">
+                            </div>
+                            <div class="form-group">
+                                <label for="employment_type"><i class="fas fa-clock"></i> Employment Type</label>
+                                <select id="employment_type" name="employment_type">
+                                    <option value="">Select type</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Temporary">Temporary</option>
+                                    <option value="Internship">Internship</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-building"></i> Company & Requirements</h3>
+                        <div class="form-group">
+                            <label for="company_profile"><i class="fas fa-info-circle"></i> Company Profile*</label>
+                            <textarea id="company_profile" name="company_profile" rows="3" required
+                                      placeholder="Describe the company..."></textarea>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="required_experience"><i class="fas fa-user-tie"></i> Required Experience</label>
+                                <select id="required_experience" name="required_experience">
+                                    <option value="">Select experience</option>
+                                    <option value="Not Applicable">Not Applicable</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Entry level">Entry level</option>
+                                    <option value="Mid-Senior level">Mid-Senior level</option>
+                                    <option value="Director">Director</option>
+                                    <option value="Executive">Executive</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="required_education"><i class="fas fa-graduation-cap"></i> Required Education</label>
+                                <select id="required_education" name="required_education">
+                                    <option value="">Select education</option>
+                                    <option value="Not Specified">Not Specified</option>
+                                    <option value="High School">High School</option>
+                                    <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                    <option value="Master's Degree">Master's Degree</option>
+                                    <option value="Doctorate">Doctorate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="industry"><i class="fas fa-industry"></i> Industry</label>
+                                <input type="text" id="industry" name="industry" 
+                                       placeholder="e.g., Information Technology">
+                            </div>
+                            <div class="form-group">
+                                <label for="function"><i class="fas fa-tasks"></i> Function</label>
+                                <input type="text" id="function" name="function" 
+                                       placeholder="e.g., Engineering, Sales">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-file-alt"></i> Job Details</h3>
+                        <div class="form-group">
+                            <label for="description"><i class="fas fa-align-left"></i> Job Description*</label>
+                            <textarea id="description" name="description" rows="4" required
+                                      placeholder="Detailed job description..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="requirements"><i class="fas fa-list-check"></i> Requirements*</label>
+                            <textarea id="requirements" name="requirements" rows="3" required
+                                      placeholder="Job requirements and qualifications..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="benefits"><i class="fas fa-gift"></i> Benefits</label>
+                            <textarea id="benefits" name="benefits" rows="2"
+                                      placeholder="Compensation and benefits..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-cogs"></i> Additional Features</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-laptop-house"></i> Telecommuting</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="telecommuting" value="yes">
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="telecommuting" value="no" checked>
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-image"></i> Has Company Logo</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="has_company_logo" value="yes" checked>
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="has_company_logo" value="no">
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-question-circle"></i> Has Questions</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="has_questions" value="yes" checked>
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="has_questions" value="no">
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="threshold"><i class="fas fa-sliders-h"></i> Detection Threshold</label>
+                                <input type="range" id="threshold" name="threshold" min="0.1" max="0.9" step="0.1" value="0.5">
+                                <div class="threshold-value">
+                                    <span>0.1</span>
+                                    <span>0.5</span>
+                                    <span>0.9</span>
+                                </div>
+                                <small>Adjust sensitivity (lower = more sensitive to fake jobs)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Clear Form
+                        </button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-search"></i> Analyze Job Posting
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Batch Analysis Tab -->
+            <div id="batch-tab" class="tab-content">
+                <div class="batch-info">
+                    <h3><i class="fas fa-file-csv"></i> Batch Analysis via CSV</h3>
+                    <p>Upload a CSV file containing multiple job postings for analysis. The file should include the following columns:</p>
+                    
+                    <div class="required-columns">
+                        <h4>Required Columns:</h4>
+                        <ul>
+                            <li>title</li>
+                            <li>company_profile</li>
+                            <li>description</li>
+                            <li>requirements</li>
+                            <li>benefits</li>
+                            <li>department</li>
+                            <li>employment_type</li>
+                            <li>required_experience</li>
+                            <li>required_education</li>
+                            <li>industry</li>
+                            <li>function</li>
+                            <li>location</li>
+                            <li>telecommuting</li>
+                            <li>has_company_logo</li>
+                            <li>has_questions</li>
+                        </ul>
+                    </div>
+
+                    <form method="POST" action="/upload_csv" enctype="multipart/form-data">
+                        <div class="file-upload">
+                            <label for="csv-file" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Choose CSV File</span>
+                                <input type="file" id="csv-file" name="file" accept=".csv" required>
+                            </label>
+                            <div class="file-info" id="file-info">No file chosen</div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-play"></i> Process Batch
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="sample-download">
+                        <h4>Need a sample CSV template?</h4>
+                        <a href="#" class="btn-secondary" onclick="downloadSample()">
+                            <i class="fas fa-download"></i> Download Sample CSV
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="quick-tips">
+            <h3><i class="fas fa-lightbulb"></i> Quick Tips for Detection</h3>
+            <div class="tips-grid">
+                <div class="tip">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Red Flags</h4>
+                    <ul>
+                        <li>Vague company descriptions</li>
+                        <li>No specific requirements</li>
+                        <li>Too good to be true salaries</li>
+                        <li>Poor grammar and spelling</li>
+                    </ul>
+                </div>
+                <div class="tip">
+                    <i class="fas fa-check-circle"></i>
+                    <h4>Green Flags</h4>
+                    <ul>
+                        <li>Detailed company information</li>
+                        <li>Clear job requirements</li>
+                        <li>Professional communication</li>
+                        <li>Realistic compensation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-search"></i> JobTrust AI</h3>
+                    <p>Protecting job seekers from employment scams using AI.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="/">Home</a>
+                    <a href="/predict">Check Job</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 JobTrust AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
